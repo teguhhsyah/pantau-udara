@@ -113,7 +113,14 @@ def export(rows, cities):
         "sampai": last,
         "batas": LIMITS,
         "kota": [
-            {"nama": c["kota"], "provinsi": c["provinsi"], "hari": history.get(c["kota"], [])}
+            {
+                "nama": c["kota"],
+                "provinsi": c["provinsi"],
+                "wilayah": c["wilayah"],
+                "lintang": float(c["lintang"]),
+                "bujur": float(c["bujur"]),
+                "hari": history.get(c["kota"], []),
+            }
             for c in cities
         ],
     }

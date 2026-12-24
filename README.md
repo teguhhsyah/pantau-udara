@@ -17,7 +17,7 @@ baku mutu nasional. Data diperbarui otomatis oleh GitHub Actions.
 | `cities.csv` | 38 kota dan koordinatnya (dari layanan geocoding Open-Meteo) |
 | `pantau.py` | mengambil data, menghitung rata-rata harian |
 | `data/daily.csv` | riwayat: `tanggal,kota,pm25,pm10` (µg/m³) |
-| `site/index.html` | dashboard |
+| `site/` | dashboard: peta, peringkat, filter wilayah, dan grafik (HTML, CSS, JavaScript) |
 
 ## Menjalankan di komputer
 
@@ -42,6 +42,7 @@ python3 -m http.server -d site 8000     # buka http://localhost:8000
 
 ## Sumber dan lisensi
 
+- Peta: [Leaflet](https://leafletjs.com/) dengan ubin [OpenStreetMap](https://www.openstreetmap.org/copyright).
 - Data: [Copernicus Atmosphere Monitoring Service (CAMS)](https://atmosphere.copernicus.eu/) melalui
   [Open-Meteo.com](https://open-meteo.com/), lisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
   Nilai per jam dirata-ratakan per hari oleh proyek ini.

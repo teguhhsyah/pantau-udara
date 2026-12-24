@@ -1,5 +1,7 @@
+import csv
 import tempfile
 import unittest
+from collections import Counter
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -60,8 +62,8 @@ class BanyaknyaHari(unittest.TestCase):
 
 
 KOTA = [
-    {"provinsi": "Aceh", "kota": "Banda Aceh", "lintang": "5.5", "bujur": "95.3"},
-    {"provinsi": "Papua", "kota": "Jayapura", "lintang": "-2.5", "bujur": "140.7"},
+    {"provinsi": "Aceh", "kota": "Banda Aceh", "wilayah": "Sumatera", "lintang": "5.5", "bujur": "95.3"},
+    {"provinsi": "Papua", "kota": "Jayapura", "wilayah": "Maluku & Papua", "lintang": "-2.5", "bujur": "140.7"},
 ]
 # 25 Desember 16.30 UTC: di Banda Aceh masih tanggal 25, di Jayapura sudah 26.
 SEKARANG = datetime(2026, 12, 25, 16, 30, tzinfo=timezone.utc)
@@ -116,9 +118,25 @@ class Ekspor(unittest.TestCase):
         self.assertEqual(data["batas"]["pm10"], {"who": 45, "nasional": 75})
         aceh = data["kota"][0]
         self.assertEqual(aceh["nama"], "Banda Aceh")
+        self.assertEqual((aceh["wilayah"], aceh["lintang"], aceh["bujur"]), ("Sumatera", 5.5, 95.3))
         # Hanya 365 hari terakhir.
         self.assertEqual(aceh["hari"], [["2026-12-23", 3.0, 4.0], ["2026-12-24", 5.0, 6.0]])
         self.assertEqual(data["kota"][1]["hari"], [])
+
+
+class DaftarKota(unittest.TestCase):
+    def test_38_kota_dengan_wilayah_dan_koordinat_di_indonesia(self):
+        with open(Path(pantau.__file__).parent / "cities.csv", encoding="utf-8", newline="") as f:
+            kota = list(csv.DictReader(f))
+        self.assertEqual(len(kota), 38)
+        jumlah = Counter(k.get("wilayah") for k in kota)
+        self.assertEqual(
+            jumlah,
+            {"Sumatera": 10, "Jawa": 6, "Bali & Nusa Tenggara": 3,
+             "Kalimantan": 5, "Sulawesi": 6, "Maluku & Papua": 8},
+        )
+        for k in kota:
+            self.assertTrue(-11.5 < float(k["lintang"]) < 6.5 and 94 < float(k["bujur"]) < 142, k)
 
 
 if __name__ == "__main__":
