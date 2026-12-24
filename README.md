@@ -3,6 +3,8 @@
 Perkiraan harian **PM2.5** dan **PM10** di 38 ibu kota provinsi, dibandingkan dengan pedoman WHO dan
 baku mutu nasional. Data diperbarui otomatis oleh GitHub Actions.
 
+**Buka dashboard: https://teguhhsyah.github.io/pantau-udara/**
+
 *Daily modelled PM2.5/PM10 for Indonesia's 38 provincial capitals, compared with WHO and national limits.*
 
 > **Ini perkiraan model, bukan hasil ukur stasiun.** Sumbernya model atmosfer CAMS Global dengan kisi
