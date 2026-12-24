@@ -1,0 +1,61 @@
+name: Pantau udara
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  schedule:
+    - cron: "17 3 * * *" # 10.17 WIB, saat hari kemarin sudah lengkap di seluruh Indonesia
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m unittest discover -s tests -v
+
+  perbarui:
+    if: github.event_name != 'pull_request'
+    needs: tes
+    runs-on: ubuntu-latest
+    concurrency: data
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+      - run: python3 pantau.py
+      - name: Simpan data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/daily.csv
+          if ! git diff --cached --quiet; then
+            git commit -m "data: perbarui $(date -u +%F)"
+            git pull --rebase
+            git push
+          fi
+      # Website hanya diterbitkan jika variabel repo PAGES_ON bernilai "true".
+      - if: vars.PAGES_ON == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  terbitkan:
+    if: github.event_name != 'pull_request' && vars.PAGES_ON == 'true'
+    needs: perbarui
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
